@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tentang Project — ADC Monitoring System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wine-deep: #561C24;
+  --wine: #6D2932;
+  --taupe: #C7B7A3;
+  --cream: #E8D8C4;
+  --cream-light: #F7EEE0;
+  --brass: #B08D57;
+  --brass-light: #E4C892;
+  --ink: #2B1418;
+  --ink-soft: #6b4a4f;
+  --sidebar-w: 240px;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--cream-light);
+}
+
+/* ---------- Shell: sidebar + content ---------- */
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--wine-deep), var(--wine) 60%, var(--wine-deep));
+  display: flex;
+  flex-direction: column;
+  padding: 26px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 26px;
+  border-bottom: 1px solid rgba(228,200,146,0.25);
+  margin-bottom: 20px;
+}
+
+.brand-mark {
+  font-size: 22px;
+  color: var(--brass-light);
+}
+
+.brand-name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--cream-light);
+  line-height: 1.2;
+}
+
+.brand-sub {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--taupe);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; color: var(--brass-light); }
+
+.nav-item:hover { background: rgba(247,238,224,0.08); }
+
+.nav-item.active {
+  background: var(--cream);
+  color: var(--wine-deep);
+  font-weight: 600;
+}
+.nav-item.active .nav-icon { color: var(--wine); }
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 12px 8px 0;
+  border-top: 1px solid rgba(228,200,146,0.2);
+}
+
+.sidebar-foot p {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--taupe);
+  margin: 10px 0 0;
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Content ---------- */
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 32px 40px 8px;
+}
+
+.plate-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.topbar h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(24px, 4vw, 32px);
+  color: var(--wine-deep);
+  margin: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--wine-deep);
+  background: var(--cream);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--taupe);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9534f;
+  box-shadow: 0 0 6px #d9534f;
+  flex-shrink: 0;
+}
+
+.status.online .status-dot { background: #6a9e5f; box-shadow: 0 0 6px #6a9e5f; }
+
+/* ---------- Deck / grid of cards ---------- */
+.deck {
+  padding: 20px 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ---------- Gauge (signature element) ---------- */
+.gauge-card {
+  background: linear-gradient(180deg, var(--wine-deep), var(--wine));
+  border-radius: 28px;
+  padding: 28px 40px;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  flex-wrap: wrap;
+  box-shadow: 0 14px 32px rgba(86,28,36,0.28);
+}
+
+.gauge { width: 240px; flex-shrink: 0; }
+
+.gauge-track { fill: none; stroke: rgba(247,238,224,0.15); stroke-width: 14; stroke-linecap: round; }
+
+.gauge-fill {
+  fill: none;
+  stroke: var(--brass-light);
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+
+.needle {
+  stroke: var(--cream-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 150px 160px;
+  transition: transform 0.6s cubic-bezier(.4,1.4,.6,1);
+}
+
+.needle-hub { fill: var(--brass-light); }
+.tick { stroke: rgba(247,238,224,0.4); stroke-width: 1.5; }
+
+.gauge-readout { display: flex; flex-direction: column; gap: 4px; }
+
+.reading-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 52px;
+  color: var(--cream-light);
+  line-height: 1;
+}
+
+.reading-label {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--taupe);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* ---------- Stat plates ---------- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.stat-plate {
+  background: var(--cream);
+  border: 1px solid var(--taupe);
+  border-radius: 18px;
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 25px;
+  color: var(--wine-deep);
+}
+
+/* ---------- Cards ---------- */
+.chart-card, .table-card, .export-card {
+  background: var(--cream);
+  border: 1px solid var(--taupe);
+  border-radius: 22px;
+  padding: 24px 28px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-head h2, .export-card h2 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--wine-deep);
+  margin: 0;
+}
+
+.export-card p {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: 8px 0 18px;
+  max-width: 520px;
+}
+
+.card-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Chart ---------- */
+#adcChart {
+  width: 100%;
+  height: 260px;
+  display: block;
+  border-radius: 12px;
+}
+
+.chart-empty {
+  display: none;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  margin: 10px 0 0;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible { outline: 2px solid var(--wine-deep); outline-offset: 2px; }
+
+.btn-brass {
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  color: var(--wine-deep);
+  box-shadow: 0 4px 10px rgba(176,141,87,0.4);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--wine-deep);
+  border: 1.5px solid var(--wine);
+}
+
+/* ---------- Table ---------- */
+.table-scroll { overflow-x: auto; max-height: 380px; overflow-y: auto; border-radius: 14px; }
+
+table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13px; }
+
+thead th {
+  position: sticky; top: 0;
+  background: var(--wine-deep);
+  color: var(--cream-light);
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+tbody td { padding: 9px 14px; border-bottom: 1px solid var(--taupe); color: var(--ink); }
+tbody tr:nth-child(even) { background: rgba(199,183,163,0.25); }
+.empty-row { text-align: center; color: var(--ink-soft); font-family: var(--font-body); padding: 24px; }
+
+/* ---------- Footer ---------- */
+.panel-footer {
+  text-align: center;
+  padding: 18px 20px 30px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Animasi: elemen muncul saat discroll ke posisinya ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(.2,.7,.3,1), transform 0.7s cubic-bezier(.2,.7,.3,1);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* stagger kartu statistik satu-satu */
+.stats-row .stat-plate.reveal:nth-child(1) { transition-delay: 0s; }
+.stats-row .stat-plate.reveal:nth-child(2) { transition-delay: 0.08s; }
+.stats-row .stat-plate.reveal:nth-child(3) { transition-delay: 0.16s; }
+.stats-row .stat-plate.reveal:nth-child(4) { transition-delay: 0.24s; }
+
+/* stagger baris tabel saat scroll masuk */
+.table-scroll tbody tr.reveal { transition-duration: 0.5s; }
+
+.nav-item {
+  animation: fadeSlideUp 0.5s ease both;
+}
+.nav-item:nth-child(1) { animation-delay: 0.05s; }
+.nav-item:nth-child(2) { animation-delay: 0.12s; }
+.nav-item:nth-child(3) { animation-delay: 0.19s; }
+.nav-item:nth-child(4) { animation-delay: 0.26s; }
+
+/* ---------- Kartu: sedikit terangkat saat disorot (hover) ---------- */
+.gauge-card, .chart-card, .table-card, .export-card, .stat-plate {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.chart-card:hover, .table-card:hover, .export-card:hover, .stat-plate:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(86,28,36,0.15);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Status: titik berdenyut saat online (menandakan "hidup") ---------- */
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(106,158,95,0.55); }
+  50%      { box-shadow: 0 0 0 7px rgba(106,158,95,0); }
+}
+.status.online .status-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+
+@keyframes pulseDotOffline {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217,83,79,0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(217,83,79,0); }
+}
+.status:not(.online) .status-dot { animation: pulseDotOffline 1.6s ease-in-out infinite; }
+
+/* ---------- Gauge: napas lembut menandakan panel sedang aktif ---------- */
+@keyframes gaugeGlow {
+  0%, 100% { box-shadow: 0 14px 32px rgba(86,28,36,0.28); }
+  50%      { box-shadow: 0 16px 46px rgba(176,141,87,0.4); }
+}
+.gauge-card { animation: fadeSlideUp 0.65s cubic-bezier(.2,.7,.3,1) both, gaugeGlow 3.6s ease-in-out infinite 0.65s; }
+
+/* ---------- Nilai gauge: "kedip" singkat tiap ada pembacaan baru ---------- */
+@keyframes valuePulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.1); color: var(--brass-light); }
+  100% { transform: scale(1); }
+}
+.reading-value.pulse { animation: valuePulse 0.5s ease; }
+
+.stat-value.pulse { animation: statPulse 0.5s ease; }
+@keyframes statPulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.12); color: var(--brass); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Busur gauge: transisi mengalir ---------- */
+.gauge-fill { transition: stroke-dasharray 0.7s cubic-bezier(.3,.8,.4,1); }
+.needle { transition: transform 0.7s cubic-bezier(.3,.8,.4,1); }
+
+/* ---------- Grafik: sedikit flash tiap refresh ---------- */
+#adcChart { transition: opacity 0.35s ease; }
+
+/* ---------- Baris tabel baru: highlight lalu memudar ---------- */
+@keyframes rowFlash {
+  0%   { background: rgba(176,141,87,0.4); }
+  100% { background: transparent; }
+}
+tbody tr.row-new { animation: rowFlash 1.4s ease; }
+
+/* ---------- Tombol: sedikit "tekan" saat diklik ---------- */
+.btn:active { transform: translateY(0) scale(0.96); }
+
+/* ---------- Hormati preferensi reduce-motion pengguna ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .sidebar {
+    width: 72px;
+    padding: 20px 10px;
+  }
+  .brand-name, .brand-sub, .nav-item span:not(.nav-icon), .sidebar-foot { display: none; }
+  .brand { justify-content: center; padding-bottom: 18px; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .topbar, .deck { padding-left: 22px; padding-right: 22px; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .gauge-card { flex-direction: column; text-align: center; justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .topbar h1 { font-size: 22px; }
+  .gauge { width: 200px; }
+  .reading-value { font-size: 38px; }
+}
+
+/* =========================================================
+   HALAMAN HOME / LANDING
+   ========================================================= */
+.home-body {
+  background: var(--cream-light);
+}
+
+.home-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sisi kiri ---------- */
+.home-left {
+  flex: 1.3;
+  background: linear-gradient(155deg, var(--wine-deep), var(--wine) 55%, #4a1620);
+  display: flex;
+  align-items: center;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-left::before {
+  content: "";
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  border: 1px solid rgba(228,200,146,0.15);
+  top: -160px;
+  right: -180px;
+}
+
+.home-left::after {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 1px solid rgba(228,200,146,0.12);
+  bottom: -120px;
+  left: -100px;
+}
+
+.home-left-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+}
+
+.home-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+  border: 1px solid rgba(228,200,146,0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-bottom: 26px;
+}
+
+.home-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 1.08;
+  color: var(--cream-light);
+  margin: 0 0 18px;
+}
+
+.home-name {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--cream);
+  margin: 0 0 20px;
+}
+
+.home-name strong {
+  color: var(--brass-light);
+  font-weight: 600;
+}
+
+.home-tagline {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(247,238,224,0.78);
+  margin: 0 0 34px;
+  max-width: 460px;
+}
+
+.home-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.flow-node {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--brass-light);
+  padding: 7px 14px;
+  border-radius: 6px;
+}
+
+.flow-arrow {
+  color: var(--brass-light);
+  opacity: 0.7;
+}
+
+.home-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--cream);
+  border: 1px solid rgba(247,238,224,0.3);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.home-mini-stats {
+  display: flex;
+  gap: 32px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(228,200,146,0.22);
+}
+
+.mini-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mini-stat-value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brass-light);
+}
+
+.mini-stat-label {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: rgba(247,238,224,0.65);
+}
+
+/* ---------- Sisi kanan: menu ---------- */
+.home-right {
+  flex: 1;
+  background: var(--cream-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 56px;
+}
+
+.home-right-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.menu-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid rgba(109,41,50,0.12);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(86,28,36,0.12);
+  border-color: var(--brass);
+}
+
+.menu-icon {
+  font-size: 22px;
+  color: var(--wine);
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border-radius: 10px;
+}
+
+.menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.menu-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.menu-desc {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.menu-go {
+  color: var(--brass);
+  font-size: 18px;
+  transition: transform 0.18s ease;
+}
+
+.menu-card:hover .menu-go {
+  transform: translateX(4px);
+}
+
+.home-footer {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(109,41,50,0.1);
+}
+
+.home-footer p {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .home-shell { flex-direction: column; }
+  .home-left, .home-right { padding: 40px 28px; }
+  .home-title { font-size: 38px; }
+  .home-mini-stats { flex-wrap: wrap; gap: 22px; }
+}
+
+.reading-volt {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--brass-light);
+}
+
+/* =========================================================
+   AVATAR di halaman Home
+   ========================================================= */
+.home-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.home-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--brass-light);
+}
+
+.home-author .home-name { margin: 0; }
+
+.menu-card-about {
+  border-style: dashed;
+}
+
+/* =========================================================
+   HALAMAN TENTANG PROJECT
+   ========================================================= */
+.about-body {
+  background: var(--cream-light);
+}
+
+.about-shell {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+}
+
+.about-back {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--wine);
+  text-decoration: none;
+  margin-bottom: 36px;
+  border: 1px solid rgba(109,41,50,0.2);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.about-back:hover { background: rgba(109,41,50,0.06); }
+
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(109,41,50,0.12);
+}
+
+.about-avatar {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--brass);
+  flex-shrink: 0;
+}
+
+.about-title {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 10px 0 12px;
+}
+
+.about-lede {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 560px;
+}
+
+.about-block {
+  margin-bottom: 48px;
+}
+
+.about-block h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--wine);
+  margin: 0 0 14px;
+}
+
+.about-block p {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+}
+
+/* Diagram alur */
+.diagram {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 22px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.diagram-step {
+  background: #fff;
+  border: 1px solid rgba(109,41,50,0.12);
+  border-radius: 12px;
+  padding: 18px;
+  min-width: 190px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diagram-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--wine);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-title {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.diagram-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.diagram-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--brass);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Grid teknologi */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.tech-item {
+  background: #fff;
+  border: 1px solid rgba(109,41,50,0.1);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tech-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wine);
+}
+
+.tech-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.about-cta {
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+  .about-hero { flex-direction: column; align-items: flex-start; }
+  .diagram { flex-direction: column; }
+  .diagram-arrow { transform: rotate(90deg); align-self: center; }
+  .tech-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body class="about-body">
+
+<div class="about-shell">
+
+  <a href="index.html" class="about-back">← Kembali ke Beranda</a>
+
+  <!-- ===== Hero: foto + intro ===== -->
+  <section class="about-hero">
+    <img src="foto-saya.jpg" alt="Foto profil" class="about-avatar" onerror="this.style.display='none'">
+    <div>
+      <span class="home-eyebrow">Tentang Project</span>
+      <h1 class="about-title">ADC Monitoring System</h1>
+      <p class="about-lede">
+        Sistem pemantauan sensor analog yang membaca nilai ADC dari mikrokontroler,
+        menyimpannya ke database, dan menampilkannya secara <strong>real-time</strong>
+        dalam bentuk grafik dan tabel interaktif — dibuat oleh <strong>Siti Fauziyah Anrami</strong>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== Kenapa real-time ===== -->
+  <section class="about-block">
+    <h2>Mengapa Real-time?</h2>
+    <p>
+      Sensor analog seperti potensiometer, LDR, atau rangkaian resistor ladder pada push button
+      menghasilkan nilai yang terus berubah setiap saat. Sistem ini membaca nilai tersebut
+      setiap beberapa ratus milidetik, mengirimkannya ke server, dan memperbarui tampilan
+      dashboard secara otomatis tanpa perlu me-refresh halaman secara manual. Setiap
+      perubahan tegangan pada pin ADC langsung tercermin di grafik dalam hitungan detik.
+    </p>
+  </section>
+
+  <!-- ===== Blok diagram alur sistem ===== -->
+  <section class="about-block">
+    <h2>Alur Sistem</h2>
+    <p>Data mengalir melalui empat tahap berikut:</p>
+
+    <div class="diagram">
+      <div class="diagram-step">
+        <span class="diagram-num">1</span>
+        <span class="diagram-title">Mikrokontroler</span>
+        <span class="diagram-desc">Arduino membaca tegangan analog (0–5V) lewat pin A0 menggunakan rangkaian resistor ladder, lalu mengubahnya jadi nilai digital 0–1023.</span>
+      </div>
+      <span class="diagram-arrow">→</span>
+      <div class="diagram-step">
+        <span class="diagram-num">2</span>
+        <span class="diagram-title">Serial Bridge</span>
+        <span class="diagram-desc">Script Python membaca data dari port USB Arduino, lalu mengirimkannya ke server lewat HTTP request.</span>
+      </div>
+      <span class="diagram-arrow">→</span>
+      <div class="diagram-step">
+        <span class="diagram-num">3</span>
+        <span class="diagram-title">Server & Database</span>
+        <span class="diagram-desc">Node.js menerima data, menyimpannya ke MySQL beserta timestamp, lalu menyediakannya kembali lewat API.</span>
+      </div>
+      <span class="diagram-arrow">→</span>
+      <div class="diagram-step">
+        <span class="diagram-num">4</span>
+        <span class="diagram-title">Dashboard</span>
+        <span class="diagram-desc">Halaman web mengambil data setiap beberapa detik dan menggambarnya sebagai gauge, grafik, serta tabel.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Teknologi ===== -->
+  <section class="about-block">
+    <h2>Teknologi yang Digunakan</h2>
+    <div class="tech-grid">
+      <div class="tech-item">
+        <span class="tech-name">Arduino Uno</span>
+        <span class="tech-desc">Mikrokontroler pembaca sinyal analog (ADC 10-bit)</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-name">Resistor Ladder</span>
+        <span class="tech-desc">Rangkaian voltage divider untuk membaca beberapa push button lewat satu pin analog</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-name">Python (PySerial)</span>
+        <span class="tech-desc">Jembatan komunikasi Serial USB ke HTTP</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-name">Node.js & Express</span>
+        <span class="tech-desc">Server backend dan REST API</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-name">MySQL</span>
+        <span class="tech-desc">Basis data penyimpanan riwayat pembacaan sensor</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-name">HTML5 Canvas</span>
+        <span class="tech-desc">Visualisasi grafik ADC dan tegangan tanpa library eksternal</span>
+      </div>
+    </div>
+  </section>
+
+  <a href="index.html" class="btn btn-brass about-cta">Kembali ke Beranda</a>
+
+</div>
+
+</body>
+</html>

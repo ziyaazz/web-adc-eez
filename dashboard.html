@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ADC Monitor — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wine-deep: #561C24;
+  --wine: #6D2932;
+  --taupe: #C7B7A3;
+  --cream: #E8D8C4;
+  --cream-light: #F7EEE0;
+  --brass: #B08D57;
+  --brass-light: #E4C892;
+  --ink: #2B1418;
+  --ink-soft: #6b4a4f;
+  --sidebar-w: 240px;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--cream-light);
+}
+
+/* ---------- Shell: sidebar + content ---------- */
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--wine-deep), var(--wine) 60%, var(--wine-deep));
+  display: flex;
+  flex-direction: column;
+  padding: 26px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 26px;
+  border-bottom: 1px solid rgba(228,200,146,0.25);
+  margin-bottom: 20px;
+}
+
+.brand-mark {
+  font-size: 22px;
+  color: var(--brass-light);
+}
+
+.brand-name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--cream-light);
+  line-height: 1.2;
+}
+
+.brand-sub {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--taupe);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; color: var(--brass-light); }
+
+.nav-item:hover { background: rgba(247,238,224,0.08); }
+
+.nav-item.active {
+  background: var(--cream);
+  color: var(--wine-deep);
+  font-weight: 600;
+}
+.nav-item.active .nav-icon { color: var(--wine); }
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 12px 8px 0;
+  border-top: 1px solid rgba(228,200,146,0.2);
+}
+
+.sidebar-foot p {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--taupe);
+  margin: 10px 0 0;
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Content ---------- */
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 32px 40px 8px;
+}
+
+.plate-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.topbar h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(24px, 4vw, 32px);
+  color: var(--wine-deep);
+  margin: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--wine-deep);
+  background: var(--cream);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--taupe);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9534f;
+  box-shadow: 0 0 6px #d9534f;
+  flex-shrink: 0;
+}
+
+.status.online .status-dot { background: #6a9e5f; box-shadow: 0 0 6px #6a9e5f; }
+
+/* ---------- Deck / grid of cards ---------- */
+.deck {
+  padding: 20px 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ---------- Gauge (signature element) ---------- */
+.gauge-card {
+  background: linear-gradient(180deg, var(--wine-deep), var(--wine));
+  border-radius: 28px;
+  padding: 28px 40px;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  flex-wrap: wrap;
+  box-shadow: 0 14px 32px rgba(86,28,36,0.28);
+}
+
+.gauge { width: 240px; flex-shrink: 0; }
+
+.gauge-track { fill: none; stroke: rgba(247,238,224,0.15); stroke-width: 14; stroke-linecap: round; }
+
+.gauge-fill {
+  fill: none;
+  stroke: var(--brass-light);
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+
+.needle {
+  stroke: var(--cream-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 150px 160px;
+  transition: transform 0.6s cubic-bezier(.4,1.4,.6,1);
+}
+
+.needle-hub { fill: var(--brass-light); }
+.tick { stroke: rgba(247,238,224,0.4); stroke-width: 1.5; }
+
+.gauge-readout { display: flex; flex-direction: column; gap: 4px; }
+
+.reading-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 52px;
+  color: var(--cream-light);
+  line-height: 1;
+}
+
+.reading-label {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--taupe);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* ---------- Stat plates ---------- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.stat-plate {
+  background: var(--cream);
+  border: 1px solid var(--taupe);
+  border-radius: 18px;
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 25px;
+  color: var(--wine-deep);
+}
+
+/* ---------- Cards ---------- */
+.chart-card, .table-card, .export-card {
+  background: var(--cream);
+  border: 1px solid var(--taupe);
+  border-radius: 22px;
+  padding: 24px 28px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-head h2, .export-card h2 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--wine-deep);
+  margin: 0;
+}
+
+.export-card p {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: 8px 0 18px;
+  max-width: 520px;
+}
+
+.card-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Chart ---------- */
+#adcChart {
+  width: 100%;
+  height: 260px;
+  display: block;
+  border-radius: 12px;
+}
+
+.chart-empty {
+  display: none;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  margin: 10px 0 0;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible { outline: 2px solid var(--wine-deep); outline-offset: 2px; }
+
+.btn-brass {
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  color: var(--wine-deep);
+  box-shadow: 0 4px 10px rgba(176,141,87,0.4);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--wine-deep);
+  border: 1.5px solid var(--wine);
+}
+
+/* ---------- Table ---------- */
+.table-scroll { overflow-x: auto; max-height: 380px; overflow-y: auto; border-radius: 14px; }
+
+table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13px; }
+
+thead th {
+  position: sticky; top: 0;
+  background: var(--wine-deep);
+  color: var(--cream-light);
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+tbody td { padding: 9px 14px; border-bottom: 1px solid var(--taupe); color: var(--ink); }
+tbody tr:nth-child(even) { background: rgba(199,183,163,0.25); }
+.empty-row { text-align: center; color: var(--ink-soft); font-family: var(--font-body); padding: 24px; }
+
+/* ---------- Footer ---------- */
+.panel-footer {
+  text-align: center;
+  padding: 18px 20px 30px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Animasi: elemen muncul saat discroll ke posisinya ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(.2,.7,.3,1), transform 0.7s cubic-bezier(.2,.7,.3,1);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* stagger kartu statistik satu-satu */
+.stats-row .stat-plate.reveal:nth-child(1) { transition-delay: 0s; }
+.stats-row .stat-plate.reveal:nth-child(2) { transition-delay: 0.08s; }
+.stats-row .stat-plate.reveal:nth-child(3) { transition-delay: 0.16s; }
+.stats-row .stat-plate.reveal:nth-child(4) { transition-delay: 0.24s; }
+
+/* stagger baris tabel saat scroll masuk */
+.table-scroll tbody tr.reveal { transition-duration: 0.5s; }
+
+.nav-item {
+  animation: fadeSlideUp 0.5s ease both;
+}
+.nav-item:nth-child(1) { animation-delay: 0.05s; }
+.nav-item:nth-child(2) { animation-delay: 0.12s; }
+.nav-item:nth-child(3) { animation-delay: 0.19s; }
+.nav-item:nth-child(4) { animation-delay: 0.26s; }
+
+/* ---------- Kartu: sedikit terangkat saat disorot (hover) ---------- */
+.gauge-card, .chart-card, .table-card, .export-card, .stat-plate {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.chart-card:hover, .table-card:hover, .export-card:hover, .stat-plate:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(86,28,36,0.15);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Status: titik berdenyut saat online (menandakan "hidup") ---------- */
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(106,158,95,0.55); }
+  50%      { box-shadow: 0 0 0 7px rgba(106,158,95,0); }
+}
+.status.online .status-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+
+@keyframes pulseDotOffline {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217,83,79,0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(217,83,79,0); }
+}
+.status:not(.online) .status-dot { animation: pulseDotOffline 1.6s ease-in-out infinite; }
+
+/* ---------- Gauge: napas lembut menandakan panel sedang aktif ---------- */
+@keyframes gaugeGlow {
+  0%, 100% { box-shadow: 0 14px 32px rgba(86,28,36,0.28); }
+  50%      { box-shadow: 0 16px 46px rgba(176,141,87,0.4); }
+}
+.gauge-card { animation: fadeSlideUp 0.65s cubic-bezier(.2,.7,.3,1) both, gaugeGlow 3.6s ease-in-out infinite 0.65s; }
+
+/* ---------- Nilai gauge: "kedip" singkat tiap ada pembacaan baru ---------- */
+@keyframes valuePulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.1); color: var(--brass-light); }
+  100% { transform: scale(1); }
+}
+.reading-value.pulse { animation: valuePulse 0.5s ease; }
+
+.stat-value.pulse { animation: statPulse 0.5s ease; }
+@keyframes statPulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.12); color: var(--brass); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Busur gauge: transisi mengalir ---------- */
+.gauge-fill { transition: stroke-dasharray 0.7s cubic-bezier(.3,.8,.4,1); }
+.needle { transition: transform 0.7s cubic-bezier(.3,.8,.4,1); }
+
+/* ---------- Grafik: sedikit flash tiap refresh ---------- */
+#adcChart { transition: opacity 0.35s ease; }
+
+/* ---------- Baris tabel baru: highlight lalu memudar ---------- */
+@keyframes rowFlash {
+  0%   { background: rgba(176,141,87,0.4); }
+  100% { background: transparent; }
+}
+tbody tr.row-new { animation: rowFlash 1.4s ease; }
+
+/* ---------- Tombol: sedikit "tekan" saat diklik ---------- */
+.btn:active { transform: translateY(0) scale(0.96); }
+
+/* ---------- Hormati preferensi reduce-motion pengguna ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .sidebar {
+    width: 72px;
+    padding: 20px 10px;
+  }
+  .brand-name, .brand-sub, .nav-item span:not(.nav-icon), .sidebar-foot { display: none; }
+  .brand { justify-content: center; padding-bottom: 18px; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .topbar, .deck { padding-left: 22px; padding-right: 22px; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .gauge-card { flex-direction: column; text-align: center; justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .topbar h1 { font-size: 22px; }
+  .gauge { width: 200px; }
+  .reading-value { font-size: 38px; }
+}
+
+/* =========================================================
+   HALAMAN HOME / LANDING
+   ========================================================= */
+.home-body {
+  background: var(--cream-light);
+}
+
+.home-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sisi kiri ---------- */
+.home-left {
+  flex: 1.3;
+  background: linear-gradient(155deg, var(--wine-deep), var(--wine) 55%, #4a1620);
+  display: flex;
+  align-items: center;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-left::before {
+  content: "";
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  border: 1px solid rgba(228,200,146,0.15);
+  top: -160px;
+  right: -180px;
+}
+
+.home-left::after {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 1px solid rgba(228,200,146,0.12);
+  bottom: -120px;
+  left: -100px;
+}
+
+.home-left-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+}
+
+.home-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+  border: 1px solid rgba(228,200,146,0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-bottom: 26px;
+}
+
+.home-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 1.08;
+  color: var(--cream-light);
+  margin: 0 0 18px;
+}
+
+.home-name {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--cream);
+  margin: 0 0 20px;
+}
+
+.home-name strong {
+  color: var(--brass-light);
+  font-weight: 600;
+}
+
+.home-tagline {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(247,238,224,0.78);
+  margin: 0 0 34px;
+  max-width: 460px;
+}
+
+.home-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.flow-node {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--brass-light);
+  padding: 7px 14px;
+  border-radius: 6px;
+}
+
+.flow-arrow {
+  color: var(--brass-light);
+  opacity: 0.7;
+}
+
+.home-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--cream);
+  border: 1px solid rgba(247,238,224,0.3);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.home-mini-stats {
+  display: flex;
+  gap: 32px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(228,200,146,0.22);
+}
+
+.mini-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mini-stat-value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brass-light);
+}
+
+.mini-stat-label {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: rgba(247,238,224,0.65);
+}
+
+/* ---------- Sisi kanan: menu ---------- */
+.home-right {
+  flex: 1;
+  background: var(--cream-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 56px;
+}
+
+.home-right-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.menu-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border: 1px solid rgba(109,41,50,0.12);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(86,28,36,0.12);
+  border-color: var(--brass);
+}
+
+.menu-icon {
+  font-size: 22px;
+  color: var(--wine);
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border-radius: 10px;
+}
+
+.menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.menu-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.menu-desc {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.menu-go {
+  color: var(--brass);
+  font-size: 18px;
+  transition: transform 0.18s ease;
+}
+
+.menu-card:hover .menu-go {
+  transform: translateX(4px);
+}
+
+.home-footer {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(109,41,50,0.1);
+}
+
+.home-footer p {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .home-shell { flex-direction: column; }
+  .home-left, .home-right { padding: 40px 28px; }
+  .home-title { font-size: 38px; }
+  .home-mini-stats { flex-wrap: wrap; gap: 22px; }
+}
+
+.reading-volt {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--brass-light);
+}
+
+/* =========================================================
+   AVATAR di halaman Home
+   ========================================================= */
+.home-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.home-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--brass-light);
+}
+
+.home-author .home-name { margin: 0; }
+
+.menu-card-about {
+  border-style: dashed;
+}
+
+/* =========================================================
+   HALAMAN TENTANG PROJECT
+   ========================================================= */
+.about-body {
+  background: var(--cream-light);
+}
+
+.about-shell {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+}
+
+.about-back {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--wine);
+  text-decoration: none;
+  margin-bottom: 36px;
+  border: 1px solid rgba(109,41,50,0.2);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.about-back:hover { background: rgba(109,41,50,0.06); }
+
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(109,41,50,0.12);
+}
+
+.about-avatar {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--brass);
+  flex-shrink: 0;
+}
+
+.about-title {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 10px 0 12px;
+}
+
+.about-lede {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 560px;
+}
+
+.about-block {
+  margin-bottom: 48px;
+}
+
+.about-block h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--wine);
+  margin: 0 0 14px;
+}
+
+.about-block p {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+}
+
+/* Diagram alur */
+.diagram {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 22px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.diagram-step {
+  background: #fff;
+  border: 1px solid rgba(109,41,50,0.12);
+  border-radius: 12px;
+  padding: 18px;
+  min-width: 190px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diagram-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--wine);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-title {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.diagram-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.diagram-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--brass);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Grid teknologi */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.tech-item {
+  background: #fff;
+  border: 1px solid rgba(109,41,50,0.1);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tech-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wine);
+}
+
+.tech-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.about-cta {
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+  .about-hero { flex-direction: column; align-items: flex-start; }
+  .diagram { flex-direction: column; }
+  .diagram-arrow { transform: rotate(90deg); align-self: center; }
+  .tech-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <a href="index.html" class="brand" style="text-decoration:none;">
+      <span class="brand-mark">◐</span>
+      <div>
+        <span class="brand-name">ADC Monitor</span>
+        <span class="brand-sub">Data Logger</span>
+      </div>
+    </a>
+
+    <nav class="nav">
+      <a href="#beranda" class="nav-item active" data-section="beranda">
+        <span class="nav-icon">⌂</span> Beranda
+      </a>
+      <a href="#grafik" class="nav-item" data-section="grafik">
+        <span class="nav-icon">⌇</span> Grafik
+      </a>
+      <a href="#riwayat" class="nav-item" data-section="riwayat">
+        <span class="nav-icon">≣</span> Riwayat Data
+      </a>
+      <a href="#ekspor" class="nav-item" data-section="ekspor">
+        <span class="nav-icon">⇩</span> Ekspor
+      </a>
+      <a href="about.html" class="nav-item">
+        <span class="nav-icon">ⓘ</span> Tentang
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p>Data ADC Ezi</p>
+    </div>
+  </aside>
+
+  <!-- ===== Konten utama ===== -->
+  <div class="content">
+
+    <header class="topbar">
+      <div>
+        <span class="plate-eyebrow">Ringkasan Sensor</span>
+        <h1>Beranda</h1>
+      </div>
+      <div class="status" id="connStatus">
+        <span class="status-dot"></span>
+        <span id="statusText">Menghubungkan…</span>
+      </div>
+    </header>
+
+    <main class="deck" id="beranda">
+
+      <!-- SIGNATURE: gauge instrumen analog -->
+      <section class="gauge-card">
+        <svg viewBox="0 0 300 180" class="gauge">
+          <path d="M 20 160 A 130 130 0 0 1 280 160" class="gauge-track"/>
+          <path d="M 20 160 A 130 130 0 0 1 280 160" class="gauge-fill" id="gaugeFill" pathLength="100" stroke-dasharray="0 100"/>
+          <g id="ticks"></g>
+          <line x1="150" y1="160" x2="150" y2="45" id="needle" class="needle"/>
+          <circle cx="150" cy="160" r="9" class="needle-hub"/>
+        </svg>
+        <div class="gauge-readout">
+          <span class="reading-value" id="liveValue">—</span>
+          <span class="reading-label">nilai ADC · <span id="liveDevice">-</span></span>
+          <span class="reading-volt" id="liveVolt">— V</span>
+        </div>
+      </section>
+
+      <!-- Kartu statistik -->
+      <section class="stats-row">
+        <div class="stat-plate reveal">
+          <span class="stat-label">Total Data</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-plate reveal">
+          <span class="stat-label">Minimum</span>
+          <span class="stat-value" id="statMin">0</span>
+        </div>
+        <div class="stat-plate reveal">
+          <span class="stat-label">Maksimum</span>
+          <span class="stat-value" id="statMax">0</span>
+        </div>
+        <div class="stat-plate reveal">
+          <span class="stat-label">Rata-rata ADC</span>
+          <span class="stat-value" id="statAvg">0</span>
+        </div>
+        <div class="stat-plate reveal">
+          <span class="stat-label">Rata-rata Tegangan (V)</span>
+          <span class="stat-value" id="statAvgV">0</span>
+        </div>
+      </section>
+
+      <!-- Grafik ADC -->
+      <section class="chart-card reveal" id="grafik">
+        <div class="card-head">
+          <h2>Grafik Nilai ADC</h2>
+          <button class="btn btn-brass" id="savePngBtn">Simpan sebagai PNG</button>
+        </div>
+        <canvas id="adcChart"></canvas>
+        <p class="chart-empty" id="chartEmpty">Belum ada data untuk ditampilkan</p>
+      </section>
+
+      <!-- Grafik Tegangan -->
+      <section class="chart-card reveal">
+        <div class="card-head">
+          <h2>Grafik Tegangan (V)</h2>
+          <button class="btn btn-brass" id="saveVoltPngBtn">Simpan sebagai PNG</button>
+        </div>
+        <canvas id="voltChart"></canvas>
+        <p class="chart-empty" id="voltChartEmpty">Belum ada data untuk ditampilkan</p>
+      </section>
+
+      <!-- Tabel data -->
+      <section class="table-card reveal" id="riwayat">
+        <div class="card-head">
+          <h2>Riwayat Data</h2>
+          <div class="card-actions">
+            <button class="btn btn-outline" id="refreshBtn">Segarkan</button>
+            <button class="btn btn-brass" id="downloadCsvBtn">Unduh CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="dataTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Perangkat</th>
+                <th>Nilai ADC</th>
+                <th>Tegangan (V)</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="5" class="empty-row">Menunggu data…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="export-card reveal" id="ekspor">
+        <h2>Ekspor Data</h2>
+        <p>Unduh seluruh riwayat data sebagai CSV, atau simpan tampilan grafik saat ini sebagai gambar PNG.</p>
+        <div class="card-actions">
+          <button class="btn btn-outline" id="downloadCsvBtn2">Unduh CSV</button>
+          <button class="btn btn-brass" id="savePngBtn2">Simpan Grafik PNG</button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="panel-footer">
+      <p>ADC Monitor Dashboard · dibuat oleh Siti Fauziyah Anrami</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+// ====== Konfigurasi ======
+const MAX_ADC = 4095;      // ganti ke 1023 jika memakai Arduino Uno (bukan ESP32)
+const POLL_MS = 4000;      // interval refresh otomatis (ms)
+
+// ====== MODE DEMO (GitHub Pages) ======
+// Karena GitHub Pages tidak bisa menjalankan server Node.js/MySQL,
+// versi ini men-generate data ADC simulasi langsung di browser (tidak ada koneksi ke server asli).
+// Untuk data ASLI dari Arduino/ESP32, jalankan project via `npm start` di komputer (lihat README).
+const DEMO_MODE = true;
+let demoRows = [];
+let demoIdCounter = 1;
+let demoCurrentValue = Math.floor(MAX_ADC / 2);
+
+function generateDemoRow() {
+  const step = Math.floor(Math.random() * 201) - 100; // gerak halus naik/turun
+  demoCurrentValue = Math.max(0, Math.min(MAX_ADC, demoCurrentValue + step));
+  const voltage = Number(((demoCurrentValue / MAX_ADC) * 3.3).toFixed(3));
+  return {
+    id: demoIdCounter++,
+    device_id: 'demo-esp32',
+    adc_value: demoCurrentValue,
+    voltage,
+    created_at: new Date().toISOString(),
+  };
+}
+
+// isi beberapa data awal biar grafik langsung terlihat
+for (let i = 0; i < 30; i++) demoRows.push(generateDemoRow());
+
+function computeDemoStats(rows) {
+  if (!rows.length) return { total: 0, min_val: 0, max_val: 0, avg_val: 0 };
+  const values = rows.map(r => r.adc_value);
+  const total = rows.length;
+  const min_val = Math.min(...values);
+  const max_val = Math.max(...values);
+  const avg_val = Number((values.reduce((a, b) => a + b, 0) / total).toFixed(2));
+  return { total, min_val, max_val, avg_val };
+}
+
+// ====== Elemen ======
+const liveValueEl = document.getElementById('liveValue');
+const liveDeviceEl = document.getElementById('liveDevice');
+const liveVoltEl = document.getElementById('liveVolt');
+const needleEl = document.getElementById('needle');
+const gaugeFillEl = document.getElementById('gaugeFill');
+const statusEl = document.getElementById('connStatus');
+const statusTextEl = document.getElementById('statusText');
+const tableBody = document.getElementById('tableBody');
+const statTotal = document.getElementById('statTotal');
+const statMin = document.getElementById('statMin');
+const statMax = document.getElementById('statMax');
+const statAvg = document.getElementById('statAvg');
+const canvas = document.getElementById('adcChart');
+const chartEmptyEl = document.getElementById('chartEmpty');
+const voltCanvas = document.getElementById('voltChart');
+const voltChartEmptyEl = document.getElementById('voltChartEmpty');
+const statAvgV = document.getElementById('statAvgV');
+
+const ADC_TO_VOLT = 5 / 1023; // ganti ke 5/4095 jika memakai ESP32
+
+let lastChartData = { labels: [], values: [] };
+let lastVoltChartData = { labels: [], values: [] };
+let lastLiveValue = null;
+let lastStats = { total: null, min_val: null, max_val: null, avg_val: null, avg_volt: null };
+let lastRowId = null;
+let firstLoad = true;
+
+// ====== Animasi angka berjalan naik/turun ======
+function animateNumber(el, from, to, duration = 500) {
+  const start = performance.now();
+  const fromNum = Number(from) || 0;
+  const toNum = Number(to) || 0;
+  function step(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+    const current = fromNum + (toNum - fromNum) * eased;
+    el.textContent = Number.isInteger(toNum) ? Math.round(current) : current.toFixed(2);
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = to;
+  }
+  requestAnimationFrame(step);
+}
+
+function flashPulse(el) {
+  el.classList.remove('pulse');
+  void el.offsetWidth; // reset animasi
+  el.classList.add('pulse');
+}
+
+// ====== Gambar tanda skala pada gauge ======
+function drawTicks() {
+  const ticksGroup = document.getElementById('ticks');
+  const cx = 150, cy = 160, r = 130, rInner = 116;
+  [180, 135, 90, 45, 0].forEach((deg) => {
+    const rad = (deg * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(rad);
+    const y1 = cy - r * Math.sin(rad);
+    const x2 = cx + rInner * Math.cos(rad);
+    const y2 = cy - rInner * Math.sin(rad);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('class', 'tick');
+    ticksGroup.appendChild(line);
+  });
+}
+drawTicks();
+
+// ====== Perbarui gauge (jarum + busur) ======
+function updateGauge(value) {
+  const pct = Math.max(0, Math.min(1, value / MAX_ADC));
+  const angleDeg = -90 + pct * 180; // -90 (kiri) -> +90 (kanan)
+  needleEl.setAttribute('transform', `rotate(${angleDeg})`);
+  gaugeFillEl.setAttribute('stroke-dasharray', `${(pct * 100).toFixed(1)} 100`);
+
+  if (lastLiveValue !== null && lastLiveValue !== value) {
+    animateNumber(liveValueEl, lastLiveValue, value, 450);
+    flashPulse(liveValueEl);
+  } else {
+    liveValueEl.textContent = value;
+  }
+  lastLiveValue = value;
+}
+
+// ====== Grafik custom pakai Canvas (tidak butuh internet/library) ======
+// canvasEl: elemen <canvas>, emptyEl: elemen teks "belum ada data"
+// decimals: jumlah angka di belakang koma untuk label sumbu Y (0 untuk ADC, 2 untuk tegangan)
+function drawChart(canvasEl, emptyEl, labels, values, decimals = 0) {
+  if (!values.length) {
+    emptyEl.style.display = 'block';
+    const ctx0 = canvasEl.getContext('2d');
+    ctx0.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvasEl.parentElement.clientWidth - 56; // padding kartu
+  const cssHeight = 260;
+  canvasEl.width = cssWidth * dpr;
+  canvasEl.height = cssHeight * dpr;
+  canvasEl.style.width = cssWidth + 'px';
+  canvasEl.style.height = cssHeight + 'px';
+
+  const ctx = canvasEl.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const padL = 46, padR = 14, padT = 16, padB = 26;
+  const plotW = cssWidth - padL - padR;
+  const plotH = cssHeight - padT - padB;
+
+  const minV = Math.min(...values);
+  const maxV = Math.max(...values);
+  const range = maxV - minV || 1;
+  const niceMin = Math.max(0, minV - range * 0.1);
+  const niceMax = maxV + range * 0.1;
+  const niceRange = niceMax - niceMin || 1;
+
+  // --- grid horizontal + label sumbu Y ---
+  ctx.strokeStyle = 'rgba(199,183,163,0.6)';
+  ctx.fillStyle = '#6b4a4f';
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.textBaseline = 'middle';
+  const gridLines = 4;
+  for (let i = 0; i <= gridLines; i++) {
+    const y = padT + (plotH / gridLines) * i;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    const val = niceMax - (niceRange / gridLines) * i;
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(decimals), padL - 8, y);
+  }
+
+  // --- helper posisi titik ---
+  const xAt = (i) => padL + (values.length === 1 ? plotW / 2 : (plotW / (values.length - 1)) * i);
+  const yAt = (v) => padT + plotH - ((v - niceMin) / niceRange) * plotH;
+
+  // --- area fill di bawah garis ---
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+  grad.addColorStop(0, 'rgba(109,41,50,0.28)');
+  grad.addColorStop(1, 'rgba(109,41,50,0.02)');
+  ctx.beginPath();
+  ctx.moveTo(xAt(0), yAt(values[0]));
+  values.forEach((v, i) => ctx.lineTo(xAt(i), yAt(v)));
+  ctx.lineTo(xAt(values.length - 1), padT + plotH);
+  ctx.lineTo(xAt(0), padT + plotH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // --- garis utama ---
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = xAt(i), y = yAt(v);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#6D2932';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // --- titik data (brass dots), maksimal 60 titik biar tidak penuh ---
+  const step = Math.max(1, Math.floor(values.length / 60));
+  ctx.fillStyle = '#B08D57';
+  values.forEach((v, i) => {
+    if (i % step !== 0 && i !== values.length - 1) return;
+    ctx.beginPath();
+    ctx.arc(xAt(i), yAt(v), 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // --- label sumbu X (awal, tengah, akhir) ---
+  ctx.fillStyle = '#6b4a4f';
+  ctx.textAlign = 'left';
+  ctx.fillText(labels[0] || '', xAt(0), cssHeight - 8);
+  if (labels.length > 2) {
+    ctx.textAlign = 'center';
+    ctx.fillText(labels[Math.floor(labels.length / 2)], xAt(Math.floor((values.length - 1) / 2)), cssHeight - 8);
+  }
+  ctx.textAlign = 'right';
+  ctx.fillText(labels[labels.length - 1] || '', xAt(values.length - 1), cssHeight - 8);
+}
+
+// redraw saat window di-resize (debounce ringan)
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    drawChart(canvas, chartEmptyEl, lastChartData.labels, lastChartData.values, 0);
+    drawChart(voltCanvas, voltChartEmptyEl, lastVoltChartData.labels, lastVoltChartData.values, 2);
+  }, 150);
+});
+
+// ====== Ambil data (mode demo: dari memori browser, bukan server) ======
+async function loadData() {
+  try {
+    // tambah 1 data baru tiap refresh biar terlihat "hidup", batasi maksimal 200 baris
+    demoRows.push(generateDemoRow());
+    if (demoRows.length > 200) demoRows.shift();
+
+    const rows = demoRows;
+    const stats = computeDemoStats(rows);
+
+    setOnline(true);
+
+    // --- Statistik (animasi hitung naik/turun) ---
+    const setStat = (el, key, val) => {
+      const numVal = val ?? 0;
+      if (lastStats[key] !== null && lastStats[key] !== numVal) {
+        animateNumber(el, lastStats[key], numVal, 500);
+        flashPulse(el);
+      } else {
+        el.textContent = numVal;
+      }
+      lastStats[key] = numVal;
+    };
+    setStat(statTotal, 'total', stats.total ?? 0);
+    setStat(statMin, 'min_val', stats.min_val ?? 0);
+    setStat(statMax, 'max_val', stats.max_val ?? 0);
+    setStat(statAvg, 'avg_val', stats.avg_val ?? 0);
+
+    // Rata-rata tegangan dihitung dari rata-rata ADC (konsisten walau kolom voltage kosong)
+    const avgVolt = stats.avg_val ? Number((stats.avg_val * ADC_TO_VOLT).toFixed(2)) : 0;
+    setStat(statAvgV, 'avg_volt', avgVolt);
+
+    // --- Gauge: pakai data paling baru ---
+    if (rows.length > 0) {
+      const latest = rows[rows.length - 1];
+      updateGauge(latest.adc_value);
+      liveDeviceEl.textContent = latest.device_id;
+      const liveVoltVal = latest.voltage ?? Number((latest.adc_value * ADC_TO_VOLT).toFixed(2));
+      liveVoltEl.textContent = liveVoltVal.toFixed ? liveVoltVal.toFixed(2) + ' V' : liveVoltVal + ' V';
+    }
+
+    // --- Grafik ADC (sedikit flash tiap refresh biar terasa "hidup") ---
+    const labels = rows.map(r => new Date(r.created_at).toLocaleTimeString('id-ID'));
+    const values = rows.map(r => r.adc_value);
+    lastChartData = { labels, values };
+    if (!firstLoad) canvas.style.opacity = '0.45';
+    drawChart(canvas, chartEmptyEl, labels, values, 0);
+    requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+
+    // --- Grafik Tegangan (pakai kolom voltage, atau hitung dari ADC kalau kosong) ---
+    const voltValues = rows.map(r => r.voltage ?? Number((r.adc_value * ADC_TO_VOLT).toFixed(3)));
+    lastVoltChartData = { labels, values: voltValues };
+    if (!firstLoad) voltCanvas.style.opacity = '0.45';
+    drawChart(voltCanvas, voltChartEmptyEl, labels, voltValues, 2);
+    requestAnimationFrame(() => { voltCanvas.style.opacity = '1'; });
+
+    // --- Tabel (tampilkan 50 terbaru, urut turun) ---
+    const latestRows = [...rows].reverse().slice(0, 50);
+    const newestId = latestRows[0]?.id ?? null;
+    tableBody.innerHTML = latestRows.length
+      ? latestRows.map(r => `
+        <tr class="${!firstLoad && r.id === newestId && r.id !== lastRowId ? 'row-new' : ''}">
+          <td>${r.id}</td>
+          <td>${r.device_id}</td>
+          <td>${r.adc_value}</td>
+          <td>${r.voltage ?? '-'}</td>
+          <td>${new Date(r.created_at).toLocaleString('id-ID')}</td>
+        </tr>`).join('')
+      : `<tr><td colspan="5" class="empty-row">Belum ada data</td></tr>`;
+    lastRowId = newestId;
+    firstLoad = false;
+
+  } catch (err) {
+    console.error(err);
+    setOnline(false);
+  }
+}
+
+function setOnline(isOnline) {
+  statusEl.classList.toggle('online', isOnline);
+  statusTextEl.textContent = isOnline ? 'Mode Demo (data simulasi)' : 'Gagal memuat';
+}
+
+// ====== Tombol: Unduh CSV (mode demo: generate langsung di browser) ======
+function downloadCsv() {
+  const DELIM = ';';
+  let csv = ['id', 'device_id', 'adc_value', 'voltage', 'created_at'].join(DELIM) + '\r\n';
+  demoRows.forEach((r) => {
+    csv += [r.id, r.device_id, r.adc_value, r.voltage, new Date(r.created_at).toLocaleString('id-ID')].join(DELIM) + '\r\n';
+  });
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'adc_data_demo.csv';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+document.getElementById('downloadCsvBtn').addEventListener('click', downloadCsv);
+document.getElementById('downloadCsvBtn2').addEventListener('click', downloadCsv);
+
+// ====== Tombol: Simpan grafik sebagai PNG ======
+function savePng() {
+  const link = document.createElement('a');
+  link.href = canvas.toDataURL('image/png', 1);
+  link.download = `grafik_adc_${Date.now()}.png`;
+  link.click();
+}
+document.getElementById('savePngBtn').addEventListener('click', savePng);
+document.getElementById('savePngBtn2').addEventListener('click', savePng);
+
+function saveVoltPng() {
+  const link = document.createElement('a');
+  link.href = voltCanvas.toDataURL('image/png', 1);
+  link.download = `grafik_tegangan_${Date.now()}.png`;
+  link.click();
+}
+document.getElementById('saveVoltPngBtn').addEventListener('click', saveVoltPng);
+
+// ====== Tombol: Segarkan manual ======
+document.getElementById('refreshBtn').addEventListener('click', loadData);
+
+// ====== Sidebar: highlight nav item aktif saat discroll ======
+const navItems = document.querySelectorAll('.nav-item');
+const sections = ['beranda', 'grafik', 'riwayat', 'ekspor']
+  .map(id => document.getElementById(id))
+  .filter(Boolean);
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    navItems.forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navItems.forEach(i => i.classList.toggle('active', i.dataset.section === id));
+    }
+  });
+}, { rootMargin: '-40% 0px -50% 0px' });
+
+sections.forEach(sec => observer.observe(sec));
+
+// ====== Animasi muncul saat discroll ke posisi elemen ======
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    entry.target.classList.toggle('revealed', entry.isIntersecting);
+  });
+}, { threshold: 0.15 });
+
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ====== Mulai ======
+loadData();
+setInterval(loadData, POLL_MS);
+
+</script>
+</body>
+</html>
